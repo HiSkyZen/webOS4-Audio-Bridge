@@ -1,0 +1,21 @@
+# webosbrew/apps-repo package file (optional listing in the official repository).
+# Copy to packages/ in a fork of https://github.com/webosbrew/apps-repo and open a
+# pull request; the repository policy requires disclosing AI use in the PR.
+# The project's own distribution is the self-hosted repository (README, Install).
+title: USB Audio Output
+iconUri: https://hiskyzen.github.io/webOS4-Audio-Bridge/icon160.png
+manifestUrl: https://github.com/HiSkyZen/webOS4-Audio-Bridge/releases/latest/download/com.hiskyzen.usbaudio.manifest.json
+category: multimedia
+pool: main
+description: |
+  Play TV sound through a USB audio device (USB DAC, USB speaker or headset)
+  instead of, or together with, the TV speaker. The USB volume follows the TV
+  remote, and an overlay popup switches between TV speaker, USB audio and both
+  without leaving what you are watching. If the USB device is unplugged, sound
+  moves to the TV speaker and back when it is reconnected.
+
+  **Requires root** (Homebrew Channel root service). Uses the firmware's PCM
+  capture interface; tested on webOS 4.4.3 (LG M16PP). The popup reports when a
+  TV is not supported. Supports USB Audio Class 1/2 playback devices.
+
+  Source: https://github.com/HiSkyZen/webOS4-Audio-Bridge

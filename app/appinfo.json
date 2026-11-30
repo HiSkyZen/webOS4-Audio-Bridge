@@ -1,0 +1,18 @@
+{
+  "id": "com.hiskyzen.usbaudio",
+  "version": "1.2.0",
+  "vendor": "HiSkyZen",
+  "type": "web",
+  "main": "index.html",
+  "title": "USB Audio Output",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#a50034",
+  "bgColor": "#18181c",
+  "defaultWindowType": "overlay",
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false,
+  "transparent": true,
+  "disableBackHistoryAPI": true,
+  "appDescription": "Choose where TV sound plays: TV speaker, a USB audio device (USB DAC), or both. USB volume follows the TV remote. Requires a rooted TV with Homebrew Channel."
+}

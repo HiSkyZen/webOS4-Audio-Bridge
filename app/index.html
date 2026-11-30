@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>USB Audio Output</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="panel" role="dialog" aria-labelledby="title">
+  <h1 id="title" data-i18n="title"></h1>
+  <div id="choices">
+    <button class="choice" data-mode="tv"><span class="name" data-i18n="tvName"></span><span class="desc" data-i18n="tvDesc"></span></button>
+    <button class="choice" data-mode="usb"><span class="name" data-i18n="usbName"></span><span class="desc" data-i18n="usbDesc"></span></button>
+    <button class="choice" data-mode="both"><span class="name" data-i18n="bothName"></span><span class="desc" data-i18n="bothDesc"></span></button>
+  </div>
+  <div id="status" data-i18n="checking"></div>
+  <div id="hint" data-i18n="hint"></div>
+</div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
