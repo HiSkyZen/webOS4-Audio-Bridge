@@ -126,7 +126,9 @@ ipk는 Python 표준 라이브러리만으로 만듭니다(ares-cli 불필요). 
 `.github/workflows/github-actions-build.yml`은 푸시마다 테스트·빌드·패키징을
 합니다. `v*` 태그를 푸시하면 GitHub 릴리스(ipk, manifest)를 만들고 `dist/repo`(repo.webosbrew.org
 형식의 `repo`/`apps.json`, ipk, manifest, 아이콘으로 된 자체 Homebrew Channel 저장소)를 GitHub Pages에
-게시합니다(Settings → Pages → Source: GitHub Actions). 먼저 `app/appinfo.json`의 `version`과
+게시합니다. 최초 1회 설정: Settings → Pages → Source를 **GitHub Actions**로, Settings →
+Environments → `github-pages`에 태그 규칙 `v*` 추가(기본값은 `main`만 배포 가능). 릴리스가 이미
+있으면 파일만 교체하며, 태그를 골라 *Run workflow*로 다시 배포할 수 있습니다. 먼저 `app/appinfo.json`의 `version`과
 `CHANGELOG.md`를 올리세요. 로컬에서는 `python3 scripts/package_ipk.py --repo-base <URL>`로 같은
 파일을 만듭니다.
 

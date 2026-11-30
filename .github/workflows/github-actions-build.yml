@@ -1,3 +1,9 @@
+# Copy over .github/workflows/github-actions-build.yml.
+# Every push/PR: controller tests, ARM build, package.
+# Tag v* (or "Run workflow" on a tag): GitHub release (ipk + manifest, assets
+# replaced if the release exists) and the self-hosted Homebrew Channel repository
+# on GitHub Pages. One-time setup: Settings > Pages > Source: GitHub Actions, and
+# Settings > Environments > github-pages > deployment rules: add tag pattern v*.
 name: build
 
 on:
@@ -5,13 +11,16 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.kind.outputs.release }}
     steps:
       - uses: actions/checkout@v4
       - uses: mlugg/setup-zig@v1
@@ -21,20 +30,59 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q busybox
           sh tests/test_controller.sh
-          mkdir -p /tmp/bb && ln -sf "$(command -v busybox)" /tmp/bb/sh
-          PATH=/tmp/bb:$PATH busybox sh tests/test_controller.sh
+          busybox sh tests/test_controller.sh
       - name: Build
         run: sh scripts/build.sh --tests
       - name: Package
-        run: python3 scripts/package_ipk.py --source-url "https://github.com/${{ github.repository }}"
+        run: |
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr 'A-Z' 'a-z')
+          python3 scripts/package_ipk.py \
+            --source-url "https://github.com/$GITHUB_REPOSITORY" \
+            --repo-base "https://$owner.github.io/${GITHUB_REPOSITORY#*/}"
+      - id: kind
+        run: echo "release=${{ startsWith(github.ref, 'refs/tags/v') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: ipk
           path: |
             dist/*.ipk
             dist/*.manifest.json
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
+      - if: steps.kind.outputs.release == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/repo
+
+  release:
+    needs: build
+    if: needs.build.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ipk
+          path: dist
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/*.ipk dist/*.manifest.json --generate-notes
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.ipk dist/*.manifest.json --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/*.ipk dist/*.manifest.json --generate-notes --repo "$GITHUB_REPOSITORY"
+          fi
+
+  pages:
+    needs: build
+    if: needs.build.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

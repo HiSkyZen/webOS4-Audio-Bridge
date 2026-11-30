@@ -136,7 +136,10 @@ included for other ARM cross toolchains.
 packages every push. Pushing a `v*` tag also creates the GitHub release (ipk and
 manifest) and publishes `dist/repo` — the self-hosted Homebrew Channel repository
 (`repo`/`apps.json` in the repo.webosbrew.org format, the ipk, manifest, icon) — to GitHub
-Pages (Settings → Pages → Source: GitHub Actions). Bump `version` in
+Pages. One-time setup: Settings → Pages → Source: **GitHub Actions**, and
+Settings → Environments → `github-pages` → add the tag rule `v*` (by default only
+`main` may deploy). An existing release gets its assets replaced; *Run workflow* on a
+tag redeploys it. Bump `version` in
 `app/appinfo.json` and `CHANGELOG.md` first. Locally, `python3 scripts/package_ipk.py
 --repo-base <URL>` produces the same files.
 
