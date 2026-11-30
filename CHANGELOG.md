@@ -1,5 +1,15 @@
 # Changelog — webOS4 Audio Bridge
 
+## 1.2.1 — 2026-12-01
+
+- Fixed: after choosing an output in the popup, the popup could hang on
+  "Checking status…" / "Applying…" until reboot. The supervisor started through
+  Homebrew Channel's root service inherited that service's luna hub sockets, so
+  the hub kept a dead service registered. The supervisor is now started with all
+  inherited descriptors closed (`lg-pcm-usb --exec-clean`).
+- The popup gives up on an unanswered root-service call (15 s, 40 s for a mode
+  change) and shows "No response" instead of waiting forever.
+
 ## 1.2.0 — 2026-12-01
 
 - Self-contained Homebrew Channel package `com.hiskyzen.usbaudio`: the bridge and

@@ -22,6 +22,7 @@ F
 cat > "$T/app/bin/lg-pcm-usb" <<F
 #!/bin/sh
 [ "\$1" = --probe ] && exit 0
+if [ "\$1" = --exec-clean ]; then shift; exec python3 -c 'import os, sys; os.closerange(3, 65536); os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "\$@"; fi
 trap 'exit 0' TERM
 while [ -d "$T/asound/card1" ]; do echo '{"state":"running"}' > "$T/run/status.json"; sleep 0.2; done
 echo 'ALSA write: No such device' >&2; exit 5
@@ -50,7 +51,9 @@ check 'usb mode refused without a device' '[ "$rc" = 3 ] && [ "$(C mode)" = tv ]
 check 'status JSON valid without device/bridge' '[ "$(json "[\"dac\"]")" = "" ] && [ "$(json "[\"bridge\"]")" = None ]'
 check 'unsupported probe reported as ok on a supported build' '[ "$(json "[\"supported\"]")" = ok ]'
 plug
-C mode usb >/dev/null
+# Run like Homebrew Channel's exec: with an extra inherited descriptor (fd 7).
+( exec 7> "$T/leaked-fd"; C mode usb >/dev/null )
+check 'supervisor does not inherit the caller'"'"'s descriptors (luna sockets)' '! ls -l /proc/$(cat "$T/run/supervisor.pid")/fd | grep -q leaked-fd'
 check 'usb mode: headphone output, bridge running' 'until_ "[ \"\$(out)\" = headphone ] && [ \"\$(state)\" = running ]"'
 check 'status JSON lists device' '[ "$(json "[\"dac\"]")" = hw:1,0 ] && [ "$(json "[\"dacName\"]")" = "Test USB DAC" ]'
 check 'boot hook installed and points at controller' 'grep -q "$T/app/bin/tv-audio.sh" "$T/hooks/S90lg-pcm-usb"'

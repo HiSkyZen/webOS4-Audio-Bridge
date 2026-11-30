@@ -22,6 +22,7 @@
       badReply: 'Unexpected controller reply: {0}',
       notConnected: 'Not connected', needDevice: 'Connect a USB audio device first.',
       unsupported: 'This TV\'s audio capture interface is not supported.',
+      timeout: 'No response.',
       noBridge: 'PalmServiceBridge is unavailable'
     },
     ko: {
@@ -42,6 +43,7 @@
       badReply: '제어 스크립트 응답 오류: {0}',
       notConnected: '연결 안 됨', needDevice: '먼저 USB 오디오 장치를 연결하세요.',
       unsupported: '이 TV의 오디오 캡처 방식은 지원되지 않습니다.',
+      timeout: '응답이 없습니다.',
       noBridge: 'PalmServiceBridge를 사용할 수 없습니다'
     },
     ja: {
@@ -62,6 +64,7 @@
       badReply: '制御スクリプトの応答が不正です: {0}',
       notConnected: '未接続', needDevice: '先に USB オーディオ機器を接続してください。',
       unsupported: 'このテレビの音声キャプチャー方式には対応していません。',
+      timeout: '応答がありません。',
       noBridge: 'PalmServiceBridge を利用できません'
     },
     'zh-Hans': {
@@ -82,6 +85,7 @@
       badReply: '控制脚本响应异常：{0}',
       notConnected: '未连接', needDevice: '请先连接 USB 音频设备。',
       unsupported: '不支持此电视的音频采集方式。',
+      timeout: '没有响应。',
       noBridge: 'PalmServiceBridge 不可用'
     },
     'zh-Hant': {
@@ -102,6 +106,7 @@
       badReply: '控制指令碼回應異常：{0}',
       notConnected: '未連接', needDevice: '請先連接 USB 音訊裝置。',
       unsupported: '不支援此電視的音訊擷取方式。',
+      timeout: '沒有回應。',
       noBridge: 'PalmServiceBridge 無法使用'
     },
     es: {
@@ -122,6 +127,7 @@
       badReply: 'Respuesta inesperada del script de control: {0}',
       notConnected: 'No conectado', needDevice: 'Conecta primero un dispositivo de audio USB.',
       unsupported: 'La captura de audio de este TV no es compatible.',
+      timeout: 'Sin respuesta.',
       noBridge: 'PalmServiceBridge no está disponible'
     },
     fr: {
@@ -142,6 +148,7 @@
       badReply: 'Réponse inattendue du script de contrôle : {0}',
       notConnected: 'Non connecté', needDevice: 'Branchez d’abord un périphérique audio USB.',
       unsupported: 'La capture audio de ce téléviseur n’est pas prise en charge.',
+      timeout: 'Pas de réponse.',
       noBridge: 'PalmServiceBridge est indisponible'
     },
     de: {
@@ -162,6 +169,7 @@
       badReply: 'Unerwartete Antwort des Steuerskripts: {0}',
       notConnected: 'Nicht verbunden', needDevice: 'Schließen Sie zuerst ein USB-Audiogerät an.',
       unsupported: 'Die Audioaufnahme dieses Fernsehers wird nicht unterstützt.',
+      timeout: 'Keine Antwort.',
       noBridge: 'PalmServiceBridge ist nicht verfügbar'
     }
   };

@@ -112,7 +112,8 @@ start_supervisor() {
     [ -x "$BRIDGE" ] || chmod 755 "$BRIDGE"
     rm -f "$RUN/status.json"
     echo starting > "$STATE"
-    setsid /bin/sh "$SELF" supervise < /dev/null > /dev/null 2>&1 &
+    # Not plain setsid: see --exec-clean in the bridge (luna socket inheritance).
+    "$BRIDGE" --exec-clean /bin/sh "$SELF" supervise < /dev/null > /dev/null 2>&1 &
     printf '%s\n' "$!" > "$PIDFILE"
     sleep 1
     running || { echo 'Supervisor failed to start' >&2; return 1; }

@@ -1,6 +1,6 @@
 {
   "id": "com.hiskyzen.usbaudio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "vendor": "HiSkyZen",
   "type": "web",
   "main": "index.html",

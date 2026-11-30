@@ -37,6 +37,21 @@ static uint64_t now_ms(void) {
     return (uint64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 static void on_signal(int sig) { stopping = sig; }
+/* --exec-clean CMD...: run CMD in a new session with only stdin/out/err.
+ * The controller starts its long-lived supervisor this way: when it is run by
+ * a luna service (Homebrew Channel's exec), every inherited descriptor
+ * includes that service's luna hub sockets. A detached process keeping them
+ * open makes the hub believe the service is still alive after it exits, and
+ * all later calls to it hang. Shell redirections cannot portably close fds > 9. */
+static int exec_clean(char **cmd) {
+    long max = sysconf(_SC_OPEN_MAX);
+    if (max < 0 || max > 65536) max = 65536;
+    for (long fd = 3; fd < max; fd++) close((int)fd);
+    setsid();   /* fails only for a process group leader; harmless then */
+    execvp(cmd[0], cmd);
+    perror(cmd[0]);
+    return 127;
+}
 static void sleep_ms(unsigned ms) {
     struct timespec t = {ms / 1000, (long)(ms % 1000) * 1000000};
     nanosleep(&t, NULL);
@@ -81,6 +96,7 @@ static void usage(void) {
          "  --status PATH           Write runtime JSON every second\n"
          "  --probe                 Report HAL format without starting capture\n"
          "  --help                  Show this help\n"
+         "  --exec-clean CMD...     (internal) run CMD detached, closing inherited fds\n"
          "Capture uses index 0. File output requires --device PATH; raw s16le, exclusive create.\n"
          "Use Ctrl+C or SIGTERM to unregister the callback and stop capture.");
 }
@@ -134,6 +150,7 @@ static void report(const char *path, const char *state, const capture_info *fmt,
 #define RESOLVE(handle, fn, symbol) do { *(void **)(&(fn)) = dlsym(handle, symbol); \
     if (!(fn)) { fprintf(stderr, "%s: %s\n", symbol, dlerror()); goto cleanup; } } while (0)
 int main(int argc, char **argv) {
+    if (argc >= 3 && !strcmp(argv[1], "--exec-clean")) return exec_clean(argv + 2);
     const char *backend = "alsa", *device = NULL, *status = NULL, *volume_file = NULL;
     unsigned volume = 1, gain = 127, buffer_ms = 120, latency_ms = 80, timeout = 5, duration = 0;
     int probe = 0, tv_sync = 0;

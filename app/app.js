@@ -19,24 +19,36 @@
   var busy = false, focusIndex = 0, timer = null, closing = false;
   var inflight = false, firstRender = true, lastStatus = null;
 
-  function luna(uri, params, cb) {
-    var bridge;
+  /* One reply per call; gives up after timeoutMs so the popup never waits
+   * forever on a service that does not answer. */
+  function luna(uri, params, cb, timeoutMs) {
+    var bridge, done = false, timer = null;
+    function finish(r) {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      var i = pending.indexOf(bridge);
+      if (i >= 0) pending.splice(i, 1);
+      cb(r);
+    }
     try { bridge = new PalmServiceBridge(); } catch (e) {
       cb({ returnValue: false, errorText: t('noBridge') }); return;
     }
     pending.push(bridge);
     bridge.onservicecallback = function (msg) {
-      var i = pending.indexOf(bridge);
-      if (i >= 0) pending.splice(i, 1);
       var r;
       try { r = JSON.parse(msg); } catch (e) { r = { returnValue: false, errorText: String(msg) }; }
-      cb(r);
+      finish(r);
     };
+    if (timeoutMs) timer = setTimeout(function () {
+      try { bridge.cancel(); } catch (e) { /* not all bridges support cancel */ }
+      finish({ returnValue: false, errorText: t('timeout') });
+    }, timeoutMs);
     bridge.call(uri, JSON.stringify(params));
   }
-  function run(args, cb) {
+  function run(args, cb, timeoutMs) {
     if (!SCRIPT) { cb({ returnValue: false, errorText: appDir }); return; }
-    luna(EXEC, { command: SCRIPT + ' ' + args }, cb);
+    luna(EXEC, { command: SCRIPT + ' ' + args }, cb, timeoutMs || 15000);
   }
 
   function setStatus(text, error) {
@@ -122,7 +134,7 @@
       }
       refresh();
       setTimeout(close, 1200);
-    });
+    }, 40000);
   }
 
   buttons.forEach(function (b, i) {
